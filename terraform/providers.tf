@@ -10,3 +10,8 @@ provider "aws" {
     }
   }
 }
+
+# Token comes from the DATABRICKS_TOKEN environment variable, never from a file
+provider "databricks" {
+  host = var.databricks_host
+}

@@ -30,3 +30,14 @@ variable "databricks_token_param" {
   type        = string
   default     = "/weather-pipeline/databricks-token"
 }
+
+variable "databricks_notebook_dir" {
+  description = "Workspace folder holding 02_bronze, 03_silver, 04_gold"
+  type        = string
+}
+
+variable "job_schedule_cron" {
+  description = "Quartz cron for the medallion refresh (sec min hour day month weekday)"
+  type        = string
+  default     = "0 15 0/3 * * ?" # :15 past every 3rd hour, after Lambda has run
+}
