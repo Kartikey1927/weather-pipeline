@@ -16,6 +16,23 @@ LATITUDE = os.environ.get("LATITUDE", "53.35")
 LONGITUDE = os.environ.get("LONGITUDE", "-6.26")
 VOLUME_PATH = os.environ.get("VOLUME_PATH", "/Volumes/workspace/weather/raw")
 
+# Cached between runs while Lambda keeps the container "warm" (fewer SSM calls)
+_token_cache = None
+
+
+def get_databricks_token():
+    """Local: read $DATABRICKS_TOKEN. In Lambda: read the SecureString from SSM once."""
+    global _token_cache
+    if os.environ.get("DATABRICKS_TOKEN"):
+        return os.environ["DATABRICKS_TOKEN"]
+    if _token_cache is None:
+        import boto3  # built into the Lambda runtime; not needed on your Mac
+
+        ssm = boto3.client("ssm")
+        response = ssm.get_parameter(Name=os.environ["TOKEN_PARAM"], WithDecryption=True)
+        _token_cache = response["Parameter"]["Value"]
+    return _token_cache
+
 
 def fetch_weather():
     """Call Open-Meteo and return the JSON response as a dict."""
@@ -54,7 +71,7 @@ def build_file_path(fetched_at):
 def upload_to_databricks(record, path):
     """PUT the record into a Unity Catalog volume using the Databricks Files API."""
     host = os.environ["DATABRICKS_HOST"].rstrip("/")
-    token = os.environ["DATABRICKS_TOKEN"]
+    token = get_databricks_token()
 
     url = f"{host}/api/2.0/fs/files{path}?overwrite=true"
     request = urllib.request.Request(

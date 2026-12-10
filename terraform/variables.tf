@@ -19,3 +19,14 @@ variable "monthly_budget_usd" {
   type        = number
   default     = 1
 }
+
+variable "databricks_host" {
+  description = "Databricks workspace URL, e.g. https://dbc-xxxx.cloud.databricks.com"
+  type        = string
+}
+
+variable "databricks_token_param" {
+  description = "SSM SecureString name holding the Databricks token (created by hand, not by Terraform)"
+  type        = string
+  default     = "/weather-pipeline/databricks-token"
+}
